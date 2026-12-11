@@ -135,33 +135,30 @@ footer{text-align:center;color:var(--ink2);margin-top:28px;font-size:14px}
 <style>
 #game{--gap:6px;--c:min(calc((100vw - 24px - 8*var(--gap))/9),calc((100vh - 24px - 4*var(--gap))/5));min-height:100vh;display:grid;place-items:center;padding:12px}
 #board{width:calc(var(--c)*9 + 8*var(--gap));height:calc(var(--c)*5 + 4*var(--gap));display:grid;grid-template:repeat(5,minmax(0,1fr))/repeat(9,minmax(0,1fr));gap:var(--gap)}
-.sq{position:relative;border-radius:calc(var(--c)*.17);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2px 3px calc(var(--c)*.08);background:var(--paper);border-width:calc(var(--c)*.022)}
+.sq{position:relative;border-radius:calc(var(--c)*.17);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2px 3px calc(var(--c)*.12);background:var(--paper);border-width:calc(var(--c)*.022)}
 .sq .ic{width:calc(var(--c)*.56);height:calc(var(--c)*.56);flex:none;display:block}
 .sq .nm{font-size:calc(var(--c)*.125);line-height:1.15;margin-top:calc(var(--c)*.02)}
 .sq .pr{font-size:calc(var(--c)*.088);color:var(--ink2);line-height:1.2}
 .sq .own{position:absolute;top:calc(var(--c)*-.022);left:12%;right:12%;font-size:calc(var(--c)*.088);color:#fff;border-radius:0 0 calc(var(--c)*.08) calc(var(--c)*.08);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sq .tks{position:absolute;display:flex;justify-content:center;align-items:center;z-index:4;pointer-events:none}
-.sq.st .tks{top:100%;left:0;right:0;margin-top:calc(var(--c)*.015)}
-.sq.sb .tks{bottom:100%;left:0;right:0;margin-bottom:calc(var(--c)*.015)}
-.sq.sl .tks,.sq.sr .tks{top:0;bottom:0;flex-direction:column}
-.sq.sl .tks{left:100%;margin-left:calc(var(--c)*.015)}
-.sq.sr .tks{right:100%;margin-right:calc(var(--c)*.015)}
-.sq.cTL .tks,.sq.cTR .tks,.sq.cBR .tks,.sq.cBL .tks{left:auto;right:auto;top:auto;bottom:auto;width:max-content;flex-direction:row;margin:0}
-.sq.cTL .tks{top:96%;left:72%}.sq.cTR .tks{top:96%;right:72%}.sq.cBR .tks{bottom:96%;right:72%}.sq.cBL .tks{bottom:96%;left:72%}
-.sq.cTL .tks svg+svg,.sq.cTR .tks svg+svg,.sq.cBR .tks svg+svg,.sq.cBL .tks svg+svg{margin-top:0;margin-left:calc(var(--c)*-.1)}
-.sq .tks svg{width:calc(var(--c)*.25);height:calc(var(--c)*.25);flex:none}
-.sq .tks svg+svg{margin-left:calc(var(--c)*-.08)}
-.sq.sl .tks svg+svg,.sq.sr .tks svg+svg{margin-left:0;margin-top:calc(var(--c)*-.1)}
-.sq.st .tks:has(svg:nth-child(5)) svg+svg,.sq.sb .tks:has(svg:nth-child(5)) svg+svg{margin-left:calc(var(--c)*-.12)}
-.sq.sl .tks:has(svg:nth-child(5)) svg+svg,.sq.sr .tks:has(svg:nth-child(5)) svg+svg{margin-top:calc(var(--c)*-.15)}
+.sq .tks{position:absolute;top:6%;left:0;right:0;height:calc(var(--c)*.56);display:flex;justify-content:center;align-items:center;z-index:4;pointer-events:none}
+.sq .tks svg{width:calc(var(--c)*.34);height:calc(var(--c)*.34);flex:none;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 3px 4px #5a3d2b66)}
+.sq .tks svg+svg{margin-left:calc(var(--c)*-.13)}
+.sq .tks:has(svg:nth-child(5)) svg{width:calc(var(--c)*.28);height:calc(var(--c)*.28)}
+.sq .tks:has(svg:nth-child(5)) svg+svg{margin-left:calc(var(--c)*-.19)}
 .sq .tks svg.now{animation:bob .7s ease-in-out infinite alternate;position:relative;z-index:2}
 @keyframes bob{to{transform:translateY(-6px)}}
-.sq.share{background:#ffe0ea}.sq.share .nm{color:#b8405f}
-.sq.event{background:#dcefff}.sq.event .nm{color:#2f6aa3}
-.sq.start{background:#d4f3e2}.sq.start .nm{color:#2a7a50}
-.sq.sleep{background:#e9e1ff}.sq.sleep .nm{color:#5b46a8}
-.sq.rain{background:#fff3c4}.sq.rain .nm{color:#8a6510}
-#center{grid-area:2/2/5/9;display:grid;grid-template-columns:auto minmax(0,1fr);gap:calc(var(--c)*.16);padding:calc(var(--c)*.27) calc(var(--c)*.3)}
+.sq{border-color:#b9a593}
+.sq .nm{color:#8a7563}
+.sq .ic{filter:saturate(.35) contrast(.9) opacity(.75)}
+.sq:has(.tks svg) .ic{opacity:.35}
+.sq.share{background:#fbf1f3}.sq.event{background:#f1f5f9}.sq.start{background:#f0f6f1}.sq.sleep{background:#f4f1fa}.sq.rain{background:#faf6e8}
+.sq.here{border-color:var(--hc);box-shadow:0 0 0 calc(var(--c)*.035) var(--hc),0 0 calc(var(--c)*.2) var(--hc)!important;z-index:3}
+.sq.here .nm{color:var(--ink)}
+.sq.stepglow{animation:stepglow .9s ease-out;z-index:3}
+.sq.stepglow .ic{animation:stepic .9s ease-out}
+@keyframes stepglow{0%{box-shadow:0 0 0 calc(var(--c)*.05) var(--gc),0 0 calc(var(--c)*.35) var(--gc);transform:scale(1.04)}100%{box-shadow:0 0 0 0 transparent,0 0 0 transparent;transform:scale(1)}}
+@keyframes stepic{0%{filter:none}100%{filter:saturate(.35) contrast(.9) opacity(.75)}}
+#center{grid-area:2/2/5/9;display:grid;grid-template-columns:auto minmax(0,1fr);gap:calc(var(--c)*.16);padding:calc(var(--c)*.08) calc(var(--c)*.06)}
 .lcol{display:flex;flex-direction:column;justify-content:center;gap:calc(var(--c)*.1)}
 #stage{position:relative;display:grid;place-items:center;min-height:0}
 .deco{position:absolute;pointer-events:none}
@@ -582,7 +579,7 @@ function buildBoard(){
   const b = $('board'); b.querySelectorAll('.sq').forEach(x=>x.remove());
   SQ.forEach((s,i)=>{
     const d = document.createElement('div'); const [r,c] = cell(i);
-    d.className = 'sq sk '+s.t+' '+(i<=8?'st':i<=11?'sr':i<=20?'sb':'sl')+({0:' cTL',8:' cTR',12:' cBR',20:' cBL'}[i]||''); d.id = 'sq'+i; d.style.gridArea = `${r}/${c}`;
+    d.className = 'sq sk '+s.t; d.id = 'sq'+i; d.style.gridArea = `${r}/${c}`;
     let nm = s.n, pr = '';
     if(s.t==='place') pr=`$${s.p}｜過路 ${s.p/2}`;
     if(s.t==='share') nm='分享';
@@ -599,6 +596,7 @@ function renderBoard(){
     const d=$('sq'+i), o=S.owner[i], own=d.querySelector('.own');
     d.style.boxShadow = o>=0 ? `inset 0 0 0 calc(var(--c)*.04) ${ANI[S.teams[o].ani].c}` : '';
     own.hidden = o<0; own.textContent = o>=0 ? S.teams[o].name : ''; own.style.background = o>=0 ? ANI[S.teams[o].ani].d : 'transparent';
+    d.classList.toggle('here', S.teams[S.cur].pos===i && !S.over); d.style.setProperty('--hc', ANI[S.teams[S.cur].ani].d);
     d.querySelector('.tks').innerHTML = S.teams.map((t,k)=>t.pos===i ? avatar(t.ani, k===S.cur?'now':'') : '').join('');
   });
 }
@@ -706,10 +704,16 @@ function step(n){
   const iv = setInterval(()=>{
     t.pos = (t.pos+1)%N;
     if(t.pos===0){ money(S.cur,START_BONUS); sfx('coin'); S.msg = `${t.name} 經過溫暖的家 +${START_BONUS}`; renderScores([S.cur]); renderCenter(); } else sfx('step');
-    renderBoard();
+    renderBoard(); stepGlow(t.pos, t.ani);
     if(--left<=0){ clearInterval(iv); voice(t.ani); setTimeout(land, 650); }
   }, 460);
 }
+function stepGlow(i, ani){
+  const q = $('sq'+i); if(!q) return;
+  q.style.setProperty('--gc', ANI[ani].d);
+  q.classList.remove('stepglow'); void q.offsetWidth; q.classList.add('stepglow');
+}
+document.addEventListener('animationend', e => { if(e.animationName==='stepglow') e.target.classList.remove('stepglow'); });
 function moveTo(to){
   const t = team();
   if(to<=t.pos || to===0){ money(S.cur,START_BONUS); sfx('coin'); S.msg = `${t.name} 經過溫暖的家 +${START_BONUS}`; }
