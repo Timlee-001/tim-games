@@ -146,6 +146,9 @@ footer{text-align:center;color:var(--ink2);margin-top:28px;font-size:14px}
 .sq.sl .tks,.sq.sr .tks{top:0;bottom:0;flex-direction:column}
 .sq.sl .tks{left:100%;margin-left:calc(var(--c)*.015)}
 .sq.sr .tks{right:100%;margin-right:calc(var(--c)*.015)}
+.sq.cTL .tks,.sq.cTR .tks,.sq.cBR .tks,.sq.cBL .tks{left:auto;right:auto;top:auto;bottom:auto;width:max-content;flex-direction:row;margin:0}
+.sq.cTL .tks{top:96%;left:72%}.sq.cTR .tks{top:96%;right:72%}.sq.cBR .tks{bottom:96%;right:72%}.sq.cBL .tks{bottom:96%;left:72%}
+.sq.cTL .tks svg+svg,.sq.cTR .tks svg+svg,.sq.cBR .tks svg+svg,.sq.cBL .tks svg+svg{margin-top:0;margin-left:calc(var(--c)*-.1)}
 .sq .tks svg{width:calc(var(--c)*.25);height:calc(var(--c)*.25);flex:none}
 .sq .tks svg+svg{margin-left:calc(var(--c)*-.08)}
 .sq.sl .tks svg+svg,.sq.sr .tks svg+svg{margin-left:0;margin-top:calc(var(--c)*-.1)}
@@ -248,6 +251,9 @@ footer{text-align:center;color:var(--ink2);margin-top:28px;font-size:14px}
 .ov{position:fixed;inset:0;background:#5a3d2b88;display:grid;place-items:center;padding:3vh 3vw;z-index:10;overflow:auto}
 .card{--f:1px;width:min(900px,100%);background:var(--paper);border-radius:24px;padding:calc(24*var(--f))}
 #card{--f:calc(var(--c)/165*var(--fs,1));position:absolute;inset:0;width:auto;overflow:auto;padding:calc(14*var(--f)) calc(22*var(--f));z-index:5}
+#card:not([hidden]){display:flex;flex-direction:column}#card>*{flex:none}#card>.kick{align-self:flex-start}
+#card>.acts{margin-top:auto;padding-top:calc(12*var(--f));justify-content:center}
+#card .ev-ic{align-self:flex-end;float:none;margin:0 0 -40px 0;order:-1}
 .kick{display:inline-flex;align-items:center;gap:6px;background:#ffe0ea;color:#b8405f;font-size:calc(14*var(--f));padding:1px 12px;border-radius:999px}
 .kick.ev{background:#dcefff;color:#2f6aa3}.kick.pl{background:#fff0d6;color:#9a6418}.kick.sl{background:#e9e1ff;color:#5b46a8}.kick.rn{background:#fff3c4;color:#8a6510}.kick.end{background:#d4f3e2;color:#2a7a50}
 .card h2{font-size:calc(27*var(--f));line-height:1.2;margin:calc(6*var(--f)) 0;font-weight:400}
@@ -576,7 +582,7 @@ function buildBoard(){
   const b = $('board'); b.querySelectorAll('.sq').forEach(x=>x.remove());
   SQ.forEach((s,i)=>{
     const d = document.createElement('div'); const [r,c] = cell(i);
-    d.className = 'sq sk '+s.t+' '+(i<=8?'st':i<=11?'sr':i<=20?'sb':'sl'); d.id = 'sq'+i; d.style.gridArea = `${r}/${c}`;
+    d.className = 'sq sk '+s.t+' '+(i<=8?'st':i<=11?'sr':i<=20?'sb':'sl')+({0:' cTL',8:' cTR',12:' cBR',20:' cBL'}[i]||''); d.id = 'sq'+i; d.style.gridArea = `${r}/${c}`;
     let nm = s.n, pr = '';
     if(s.t==='place') pr=`$${s.p}｜過路 ${s.p/2}`;
     if(s.t==='share') nm='分享';
