@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tim製作的遊戲</title>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+<style>
+body{margin:0;min-height:100vh;font:16px/1.6 "Huninn","Noto Sans TC","PingFang TC",sans-serif;color:#5a3d2b;background:#fff1df;
+  background-image:radial-gradient(#ffd9c2 2.2px,transparent 2.6px),radial-gradient(#ffe6a8 2.2px,transparent 2.6px);background-size:46px 46px;background-position:0 0,23px 23px}
+main{max-width:860px;margin:0 auto;padding:48px 20px}
+h1{font-weight:400;font-size:clamp(32px,6vw,48px);margin:0 0 6px;color:#e0587a;text-shadow:3px 3px 0 #fff,5px 5px 0 #ffd66b}
+p.sub{margin:0 0 28px;color:#9a7a60}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+a.card{display:block;text-decoration:none;color:inherit;background:#fffaf2;border:3px solid #5a3d2b;border-radius:22px;padding:18px 20px;transition:transform .15s}
+a.card:hover{transform:translateY(-3px) rotate(-.5deg)}
+a.card h2{font-weight:400;margin:8px 0 4px;font-size:22px}
+a.card p{margin:0;font-size:14px;color:#9a7a60}
+footer{text-align:center;color:#9a7a60;margin-top:40px;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Tim製作的遊戲</h1>
+  <p class="sub">和朋友、家人一起玩的小遊戲。</p>
+  <div class="grid">
+    <a class="card" href="life-share/">
+      <svg width="64" height="64" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#5a3d2b" stroke-width="2.2" stroke-linejoin="round"><path d="M5 9h24a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H14l-6 5v-5H5a4 4 0 0 1-4-4V13a4 4 0 0 1 4-4z" fill="#fff"/><path d="M22 24h20a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4h-2v5l-6-5H22a4 4 0 0 1-4-4v-7a4 4 0 0 1 4-4z" fill="#ffd66b"/></g><path d="M17 23s-5-3-5-6a2.4 2.4 0 0 1 5-1 2.4 2.4 0 0 1 5 1c0 3-5 6-5 6z" fill="#ff5f8a"/></svg>
+      <h2>生活分享大富翁</h2>
+      <p>擲骰逛生活小鎮、買下喜歡的店，踩到分享格就聊聊最近的日常。2～8 人。</p>
+    </a>
+  </div>
+  <footer>Tim製作</footer>
+</main>
+</body>
+</html>
