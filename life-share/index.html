@@ -143,6 +143,7 @@ footer{text-align:center;color:var(--ink2);margin-top:28px;font-size:14px}
 .sq .tks{position:absolute;bottom:calc(var(--c)*-.08);left:0;right:0;display:flex;justify-content:center;z-index:4;pointer-events:none}
 .sq .tks svg{width:calc(var(--c)*.3);height:calc(var(--c)*.3);flex:none}
 .sq .tks svg+svg{margin-left:calc(var(--c)*-.13)}
+.sq .tks:has(svg:nth-child(5)) svg+svg{margin-left:calc(var(--c)*-.19)}
 .sq .tks svg.now{animation:bob .7s ease-in-out infinite alternate;position:relative;z-index:2}
 @keyframes bob{to{transform:translateY(-6px)}}
 .sq.share{background:#ffe0ea}.sq.share .nm{color:#b8405f}
@@ -169,7 +170,7 @@ footer{text-align:center;color:var(--ink2);margin-top:28px;font-size:14px}
 #msg{color:var(--ink2);font-size:calc(var(--c)*.1);min-height:1.4em}
 #timeUp{background:var(--bad);color:#fff;padding:2px 14px;border-radius:12px;font-size:calc(var(--c)*.1)}
 .mini{background:var(--paper);border-radius:calc(var(--c)*.16);padding:calc(var(--c)*.07) calc(var(--c)*.1)}
-#tbox{text-align:center;width:calc(var(--c)*1.7)}
+#tbox{text-align:center;width:calc(var(--c)*2.25)}
 .mbtns .btn{padding:2px 5px!important}
 .tlabel{color:var(--ink2);font-size:calc(var(--c)*.085)}
 #timer{font-size:calc(var(--c)*.32);font-variant-numeric:tabular-nums;line-height:1.1}
@@ -177,7 +178,7 @@ footer{text-align:center;color:var(--ink2);margin-top:28px;font-size:14px}
 .mbtns{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin-top:calc(var(--c)*.05)}
 .mbtns .btn{padding:2px 7px;min-height:32px;font-size:calc(var(--c)*.085);border-radius:10px;border-width:2px}
 .mbtns .btn.off{opacity:.5;text-decoration:line-through}
-#scores{width:calc(var(--c)*1.7)}
+#scores{width:calc(var(--c)*2.25)}
 .sc{display:flex;align-items:center;gap:5px;padding:calc(var(--c)*.012) 4px;border-radius:10px;border:2px dashed transparent}
 .sc.cur{border-color:var(--pinkd);background:#fff0d6}
 .sc svg.av{width:calc(var(--c)*.22);height:calc(var(--c)*.22);flex:none}
@@ -185,7 +186,19 @@ footer{text-align:center;color:var(--ink2);margin-top:28px;font-size:14px}
 .sc .n em{font-style:normal;color:var(--bad);font-size:.85em;margin-left:3px}
 .sc .m{font-size:calc(var(--c)*.1);font-variant-numeric:tabular-nums;white-space:nowrap}
 .sc .m.neg{color:var(--bad)}
-.shead{font-size:calc(var(--c)*.075);color:var(--ink2);text-align:right;padding:0 4px 2px}
+.sc.shead{padding-top:0;padding-bottom:0;border:0}.sc.shead span{font-size:calc(var(--c)*.07);color:var(--ink2)}.sc.shead .n{padding-left:calc(var(--c)*.24)}
+.sc .rk{flex:none;width:calc(var(--c)*.17);height:calc(var(--c)*.17);border-radius:50%;display:grid;place-items:center;font-size:calc(var(--c)*.085);background:var(--paper2);color:var(--ink2)}
+.sc.shead .rk{background:none;width:auto;white-space:nowrap}.sc.shead .n{padding-left:calc(var(--c)*.2)}
+.sc .rk.r1{background:var(--honey);color:var(--ink)}.sc .rk.r2{background:#dfe6ee;color:var(--ink)}.sc .rk.r3{background:#f2c8a0;color:var(--ink)}
+.sc .m{min-width:calc(var(--c)*.42);text-align:right}
+#center.many .lcol{gap:calc(var(--c)*.06)}#center.many #timer{font-size:calc(var(--c)*.25)}#center.many .mini{padding-top:calc(var(--c)*.05);padding-bottom:calc(var(--c)*.05)}
+#scores.many .sc{padding-top:0;padding-bottom:0;gap:4px}
+#scores.many .sc svg.av{width:calc(var(--c)*.17);height:calc(var(--c)*.17)}
+#scores.many .sc .rk{width:calc(var(--c)*.145);height:calc(var(--c)*.145);font-size:calc(var(--c)*.075)}
+#scores.many .sc .n{font-size:calc(var(--c)*.082)}
+#scores.many .sc .m{font-size:calc(var(--c)*.088)}#scores.many .sc .m.sm{font-size:calc(var(--c)*.075)}
+.sc .m.sm{font-size:calc(var(--c)*.085);color:var(--ink2)}
+.sc .m.key{color:var(--ink)}.sc .m.sm.key{font-size:calc(var(--c)*.1)}.sc .m.sm.neg,.sc .m.neg{color:var(--bad)}
 .crown{width:1.2em;height:.9em;vertical-align:-.08em;margin:0 .15em;flex:none}
 .flash{animation:fl 1s}
 @keyframes fl{0%{background:#ffd66b99}}
@@ -573,14 +586,22 @@ const PIPS = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}
 function setDice(n){ $('dice').innerHTML = Array.from({length:9},(_,i)=>`<span class="${PIPS[n].includes(i)?'v':''}" style="left:${[25,50,75][i%3]}%;top:${[25,50,75][Math.floor(i/3)]}%"></span>`).join(''); }
 const scoreOf = k => S.teams[k].money + ((S.endMode||'total')==='total' ? S.owner.reduce((s,o,j)=>o===k?s+SQ[j].p:s,0) : 0);
 function renderScores(flash){
-  const sc = S.teams.map((t,k)=>scoreOf(k)), top = Math.max(...sc), anyDiff = sc.some(v=>v!==top);
-  $('scores').innerHTML = S.teams.map((t,i)=>{
-    const props = S.owner.map((o,k)=>o===i?SQ[k].n:null).filter(Boolean);
-    const st = [t.sleep?'賴床':'', t.skip?'暫停':''].filter(Boolean).join('・');
-    const tip = `金幣 ${t.money}` + (props.length ? `｜據點：${props.join('、')}` : '');
-    return `<div class="sc${i===S.cur&&!S.over?' cur':''}${flash&&flash.includes(i)?' flash':''}" title="${esc(tip)}">${avatar(t.ani)}<span class="n">${esc(t.name)}${anyDiff&&sc[i]===top?CROWN:''}${st?`<em>${st}</em>`:''}</span><span class="m${sc[i]<0?' neg':''}">${sc[i]}</span></div>`;
-  }).join('');
-  $('scores').insertAdjacentHTML('afterbegin', `<div class="shead">${(S.endMode||'total')==='total' ? '總資產（金幣＋據點）' : '手上的金幣'}</div>`);
+  const mode = S.endMode||'total';
+  const rows = S.teams.map((t,i)=>({t,i,money:t.money,total:t.money+S.owner.reduce((s,o,k)=>o===i?s+SQ[k].p:s,0)}));
+  const key = mode==='total' ? 'total' : 'money';
+  rows.sort((a,b)=>b[key]-a[key] || a.i-b.i);
+  const top = rows[0][key], anyDiff = rows.some(r=>r[key]!==top);
+  let rank = 0, prev = null;
+  $('scores').classList.toggle('many', S.teams.length>5); $('center').classList.toggle('many', S.teams.length>5);
+  $('scores').innerHTML = `<div class="sc shead"><span class="rk">名次</span><span class="n">玩家</span><span class="m${key==='money'?' key':''}">金幣</span><span class="m${key==='total'?' key':''}">總資產</span></div>` +
+    rows.map((r,k)=>{
+      if(r[key]!==prev){ rank = k+1; prev = r[key]; }
+      const t = r.t, i = r.i;
+      const props = S.owner.map((o,j)=>o===i?SQ[j].n:null).filter(Boolean);
+      const st = [t.sleep?'賴床':'', t.skip?'暫停':''].filter(Boolean).join('・');
+      const tip = props.length ? `據點：${props.join('、')}` : '還沒有據點';
+      return `<div class="sc${i===S.cur&&!S.over?' cur':''}${flash&&flash.includes(i)?' flash':''}" title="${esc(tip)}"><span class="rk r${anyDiff?rank:0}">${rank}</span>${avatar(t.ani)}<span class="n">${esc(t.name)}${anyDiff&&rank===1?CROWN:''}${st?`<em>${st}</em>`:''}</span><span class="m sm${r.money<0?' neg':''}${key==='money'?' key':''}">${r.money}</span><span class="m${r.total<0?' neg':''}${key==='total'?' key':''}">${r.total}</span></div>`;
+    }).join('');
 }
 function renderCenter(){
   const t = team(); $('turnChip').innerHTML = avatar(t.ani,'')+'輪到 '+esc(t.name); $('turnChip').style.background = ANI[t.ani].d;
