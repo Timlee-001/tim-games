@@ -127,7 +127,7 @@ footer{text-align:center;color:var(--ink2);margin-top:28px;font-size:14px}
     <li><b>賴床</b>：下一回合要先分享一題才能起床，接著照常擲骰子。</li>
     <li><b>忘記帶傘</b>：淋成落湯雞，付 100 買傘。</li>
     <li>金幣可以變成負數，但不會出局。時間到時完成當下這一回合，可以選擇<b>延長賽</b>（10、20、30 分鐘或自訂），或直接結算。結算方式在設定頁二選一：<b>金幣＋據點價值</b>，或<b>只看手上的金幣</b>；計分板上的小皇冠代表目前第一名。</li>
-    <li>操作：<b>空白鍵</b>擲骰子，<b>Enter</b> 按下視窗中的主要按鈕；計時卡上的「音效」可以開關聲音。</li>
+    <li>操作：<b>空白鍵</b>擲骰子，<b>Enter</b> 按下視窗中的主要按鈕；計時卡上的「音效」「音樂」可以分別開關音效和背景音樂。</li>
   </ul>
 </template>
 
@@ -170,10 +170,11 @@ footer{text-align:center;color:var(--ink2);margin-top:28px;font-size:14px}
 #timeUp{background:var(--bad);color:#fff;padding:2px 14px;border-radius:12px;font-size:calc(var(--c)*.1)}
 .mini{background:var(--paper);border-radius:calc(var(--c)*.16);padding:calc(var(--c)*.07) calc(var(--c)*.1)}
 #tbox{text-align:center;width:calc(var(--c)*1.7)}
+.mbtns .btn{padding:2px 5px!important}
 .tlabel{color:var(--ink2);font-size:calc(var(--c)*.085)}
 #timer{font-size:calc(var(--c)*.32);font-variant-numeric:tabular-nums;line-height:1.1}
 #timer.low{color:var(--bad)}
-.mbtns{display:flex;gap:5px;justify-content:center;margin-top:calc(var(--c)*.05)}
+.mbtns{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin-top:calc(var(--c)*.05)}
 .mbtns .btn{padding:2px 7px;min-height:32px;font-size:calc(var(--c)*.085);border-radius:10px;border-width:2px}
 .mbtns .btn.off{opacity:.5;text-decoration:line-through}
 #scores{width:calc(var(--c)*1.7)}
@@ -192,7 +193,7 @@ footer{text-align:center;color:var(--ink2);margin-top:28px;font-size:14px}
   <div id="board"><div id="center">
     <div class="lcol">
       <div class="mini sk" id="tbox"><div class="tlabel" id="tlabel">剩餘時間</div><div id="timer">20:00</div>
-        <div class="mbtns"><button class="btn sk" id="pauseBtn">暫停</button><button class="btn sk" id="rulesBtn">規則</button><button class="btn sk" id="muteBtn">音效</button><button class="btn sk" id="endBtn">結束</button></div></div>
+        <div class="mbtns"><button class="btn sk" id="pauseBtn">暫停</button><button class="btn sk" id="rulesBtn">規則</button><button class="btn sk" id="muteBtn">音效</button><button class="btn sk" id="musicBtn">音樂</button><button class="btn sk" id="endBtn">結束</button></div></div>
       <div class="mini sk" id="scores"></div>
     </div>
     <div id="stage">
@@ -373,11 +374,11 @@ const ALLQ = [];
 
 /* ---------- 音效 ---------- */
 let actx = null, muted = store.get(MUTE_KEY) === true;
-function ac(){
-  if(muted) return null;
+function ctx(){
   try{ if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume(); }catch(e){ return null; }
   return actx;
 }
+function ac(){ return muted ? null : ctx(); }
 function tone(f, dur, o={}){
   const a = ac(); if(!a) return;
   const t = a.currentTime + (o.at||0), osc = a.createOscillator(), g = a.createGain();
@@ -396,7 +397,12 @@ function noise(dur, o={}){
 }
 const SFX = {
   dice:  ()=>{ noise(.05,{vol:.3,freq:2200,filter:'bandpass'}); tone(300+Math.random()*200,.04,{type:'triangle',vol:.06}); },
-  step:  ()=> tone(880,.08,{type:'sine',vol:.16}),
+  step:  ()=>{ const b = 520 + (stepN++ % 2) * 140; tone(b,.11,{type:'sine',vol:.16,slide:b*1.7}); },
+  pop:   ()=> tone(620,.07,{type:'sine',vol:.1,slide:1150}),
+  click: ()=> tone(1250,.035,{type:'triangle',vol:.06}),
+  swap:  ()=>{ noise(.28,{vol:.1,freq:1800,filter:'bandpass'}); tone(380,.28,{vol:.07,slide:1300}); },
+  clap:  ()=>{ for(let i=0;i<16;i++) noise(.045,{vol:.22,freq:1300+Math.random()*900,filter:'bandpass',at:i*.065+Math.random()*.03}); },
+  start: ()=>{ [[523,0,.1],[659,.1,.1],[784,.2,.1],[1047,.3,.18],[988,.5,.1],[1047,.6,.4]].forEach(([f,at,d])=>tone(f,d,{type:'triangle',vol:.18,at})); },
   coin:  ()=>{ tone(1175,.08,{type:'triangle',vol:.12}); tone(1568,.28,{type:'triangle',vol:.12,at:.08}); },
   buy:   ()=>{ [784,988,1175,1568].forEach((f,i)=>tone(f,i<3?.1:.35,{type:'triangle',vol:.18,at:i*.08})); },
   pay:   ()=>{ tone(660,.12,{type:'triangle',vol:.16}); tone(494,.28,{type:'triangle',vol:.16,at:.12}); },
@@ -410,6 +416,46 @@ const SFX = {
   fanfare:()=>{ [[523,0,.12],[659,.14,.12],[784,.28,.12],[1047,.42,.3],[784,.78,.14],[1047,.94,.6]].forEach(([f,at,d])=>tone(f,d,{type:'triangle',vol:.2,at})); }
 };
 const sfx = k => { try{ SFX[k](); }catch(e){} };
+let stepN = 0;
+const VOICE = [[700,1000],[1100,1500],[300,420],[950,1350],[210,270],[420,260],[1500,1900],[820,1250]];
+function voice(i){ const v = VOICE[i%VOICE.length]; tone(v[0],.09,{type:'triangle',vol:.15,slide:v[1]}); tone(v[1],.13,{type:'triangle',vol:.13,at:.11,slide:v[0]}); }
+
+/* ---------- 背景音樂（音樂盒風，即時合成） ---------- */
+const MUSIC_KEY = 'lifeMonopoly.music';
+let musicOn = store.get(MUSIC_KEY) !== false, mTimer = null, mGain = null, mStep = 0, mNext = 0;
+const BEAT = 60/104/2;
+const MEL = [72,76,79,76,77,76,74,72, 69,72,76,72,74,72,71,69, 65,69,72,74,76,74,72,69, 67,71,74,76,74,0,72,0,
+             72,74,76,79,81,79,76,74, 72,76,74,72,69,0,72,0, 65,69,72,77,76,74,72,69, 67,71,74,71,72,0,0,0];
+const BASS = [48,45,41,43, 48,45,41,43];
+const hz = m => 440*Math.pow(2,(m-69)/12);
+function mNote(a, f, t, d, type, vol){
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t+0.015); g.gain.exponentialRampToValueAtTime(0.0001, t+d);
+  o.connect(g); g.connect(mGain); o.start(t); o.stop(t+d+0.05);
+}
+function musicTick(){
+  const a = ctx(); if(!a || !mGain) return;
+  while(mNext < a.currentTime + 0.35){
+    const i = mStep % MEL.length, n = MEL[i];
+    if(n){ mNote(a, hz(n), mNext, BEAT*1.6, 'triangle', .05); mNote(a, hz(n+12), mNext, BEAT*0.9, 'sine', .012); }
+    if(i % 4 === 0){ const r = BASS[Math.floor(i/8) % BASS.length]; mNote(a, hz(r), mNext, BEAT*3.4, 'sine', .07); if(i % 8 === 4) mNote(a, hz(r+7), mNext, BEAT*2, 'sine', .03); }
+    mNext += BEAT; mStep++;
+  }
+}
+function musicStart(){
+  if(!musicOn || mTimer) return;
+  const a = ctx(); if(!a) return;
+  mGain = a.createGain(); mGain.gain.value = 1; mGain.connect(a.destination);
+  mNext = a.currentTime + 0.1; mStep = 0;
+  mTimer = setInterval(musicTick, 100); musicTick();
+}
+function musicStop(){
+  if(mTimer){ clearInterval(mTimer); mTimer = null; }
+  if(mGain && actx){ const g = mGain; g.gain.setTargetAtTime(0.0001, actx.currentTime, 0.08); setTimeout(()=>{ try{ g.disconnect(); }catch(e){} }, 600); }
+  mGain = null;
+}
+function renderMusic(){ const b=$('musicBtn'); if(b){ b.classList.toggle('off', !musicOn); b.setAttribute('aria-pressed', String(musicOn)); b.title = musicOn ? '背景音樂開啟中，點一下關閉' : '背景音樂已關閉，點一下開啟'; } }
 function renderMute(){ const b=$('muteBtn'); if(b){ b.classList.toggle('off', muted); b.setAttribute('aria-pressed', String(!muted)); b.title = muted ? '音效已關閉，點一下開啟' : '音效開啟中，點一下關閉'; } }
 
 /* ---------- 設定 ---------- */
@@ -476,7 +522,7 @@ function newGame(){
     owner:Array(N).fill(-1), qDeck:shuffle(pool), evDeck:shuffle(EV.map((e,i)=>i)), msg:'按「擲骰子」或空白鍵開始',
     qsec:cfg.qsec, endMode:cfg.endMode,
     teams:Array.from({length:cfg.teams},(_,i)=>({name:(cfg.names[i]||'').trim()||defName(i),ani:i,money:START_MONEY,pos:0,skip:false,sleep:false})) };
-  enterGame(false);
+  sfx('start'); enterGame(false);
 }
 function drawQ(){
   if(!S.qDeck.length) S.qDeck = shuffle(ALLQ.map((q,i)=>i).filter(i=>(S.diff==='mix'||ALLQ[i].lv===S.diff) && S.cats.includes(ALLQ[i].cat)));
@@ -558,7 +604,7 @@ setInterval(()=>{ if(S && !S.over){ const sv = store.get(SAVE_KEY); if(sv){ sv.r
 function card(html, acts){
   $('card').innerHTML = html + (acts&&acts.length ? `<div class="acts">${acts.map((a,i)=>`<button class="btn sk ${a.pri?'pri primary':''} ${a.cls||''}" data-a="${i}"${a.dis?' disabled':''}>${esc(a.t)}</button>`).join('')}</div>` : '');
   $('card').onclick = e => { const b=e.target.closest('[data-a]'); if(b && !b.disabled) acts[+b.dataset.a].fn(); };
-  $('home').hidden = true; $('card').hidden = false; $('card').scrollTop = 0;
+  $('home').hidden = true; $('card').hidden = false; $('card').scrollTop = 0; sfx('pop');
   fitCard();
   const p = $('card').querySelector('.primary'); if(p) p.focus({preventScroll:true});
 }
@@ -600,7 +646,7 @@ function step(n){
     t.pos = (t.pos+1)%N;
     if(t.pos===0){ money(S.cur,START_BONUS); sfx('coin'); S.msg = `${t.name} 經過溫暖的家 +${START_BONUS}`; renderScores([S.cur]); renderCenter(); } else sfx('step');
     renderBoard();
-    if(--left<=0){ clearInterval(iv); setTimeout(land, 650); }
+    if(--left<=0){ clearInterval(iv); voice(t.ani); setTimeout(land, 650); }
   }, 460);
 }
 function moveTo(to){
@@ -713,7 +759,7 @@ function renderShare(){
   if(!Q.done){
     res = `<div class="hint">沒有標準答案，想到什麼說什麼就好～ 其他人也可以一起聊！</div>`;
     acts = [];
-    if(!Q.swapped) acts.push({t:'換一題',fn:()=>{ Q.swapped = true; Q.q = drawQ(); renderShare(); }});
+    if(!Q.swapped) acts.push({t:'換一題',fn:()=>{ Q.swapped = true; Q.q = drawQ(); sfx('swap'); renderShare(); }});
     acts.push({t:'分享完畢',pri:1,cls:'mint',fn:()=>{ qTimerStop(); finishShare(false); }});
   } else {
     res = `<div class="res">${Q.to?'⏰ 時間到！':'謝謝分享！'}${esc(t.name)} +${SHARE_REWARD} 金幣${sleep?'，起床囉～':''}</div>`;
@@ -729,13 +775,13 @@ function finishShare(timeout){
   const i = S.cur;
   Q.done = true; Q.to = timeout; money(i, SHARE_REWARD);
   if(Q.mode==='sleep'){ team(i).sleep = false; }
-  sfx('share'); renderScores([i]); renderShare();
+  sfx('share'); if(!timeout) setTimeout(()=>sfx('clap'), 350); renderScores([i]); renderShare();
 }
 
 /* ---------- 結束 ---------- */
 function gameOver(){
   sfx('fanfare');
-  S.over = true; S.phase='over'; store.del(SAVE_KEY); closeCard();
+  S.over = true; S.phase='over'; store.del(SAVE_KEY); closeCard(); musicStop();
   renderAll(); renderRanking();
 }
 function renderRanking(){
@@ -753,7 +799,7 @@ function renderRanking(){
 
 /* ---------- 畫面切換 ---------- */
 function showSetup(){
-  $('game').hidden = true; $('setup').hidden = false; paused=false; $('pz').hidden = true;
+  $('game').hidden = true; $('setup').hidden = false; paused=false; $('pz').hidden = true; musicStop();
   let sv = store.get(SAVE_KEY);
   if(sv && (!sv.owner || sv.owner.length!==N)){ store.del(SAVE_KEY); sv = null; }
   $('resume').hidden = !(sv && !sv.over);
@@ -764,7 +810,7 @@ function enterGame(resumed){
   $('setup').hidden = true; $('game').hidden = false; busy=false; Q=null;
   window.scrollTo(0,0); buildBoard(); setDice(1); renderAll(); save();
   lastTs = performance.now();
-  if(resumed){ paused = true; $('pz').hidden = false; $('resumePz').focus(); } else { paused=false; }
+  if(resumed){ paused = true; $('pz').hidden = false; $('resumePz').focus(); } else { paused=false; setTimeout(musicStart, 900); }
 }
 $('startBtn').onclick = () => { if(cfg.cats.length) newGame(); };
 $('resumeGo').onclick = () => { const sv = store.get(SAVE_KEY); if(!sv) return showSetup(); S = sv; S.phase='roll'; enterGame(true); };
@@ -772,8 +818,11 @@ $('resumeDel').onclick = () => { store.del(SAVE_KEY); showSetup(); };
 $('rollBtn').onclick = onRoll;
 $('muteBtn').onclick = () => { muted = !muted; store.set(MUTE_KEY, muted); renderMute(); if(!muted) sfx('coin'); };
 renderMute();
-$('pauseBtn').onclick = () => { paused = true; $('pz').hidden = false; $('resumePz').focus(); };
-$('resumePz').onclick = () => { paused = false; $('pz').hidden = true; lastTs = performance.now();
+$('musicBtn').onclick = () => { musicOn = !musicOn; store.set(MUSIC_KEY, musicOn); renderMusic(); if(musicOn && !paused && S && !S.over) musicStart(); else musicStop(); };
+renderMusic();
+document.addEventListener('click', e => { if(e.target.closest('.chip,.tabs button,.lnk,#setup .btn,.mbtns .btn,.otrow .btn')) sfx('click'); });
+$('pauseBtn').onclick = () => { paused = true; musicStop(); $('pz').hidden = false; $('resumePz').focus(); };
+$('resumePz').onclick = () => { paused = false; $('pz').hidden = true; lastTs = performance.now(); if(!S.over) musicStart();
   if(S.timeUp && S.phase==='roll' && $('card').hidden) timeUpCard(); };
 $('rulesBtn').onclick = () => { if(!$('card').hidden) return;
   card(`<div class="kick">規則說明</div><div class="rulebox body">${$('rulesTpl').innerHTML}</div>`, [{t:'關閉',pri:1,fn:closeCard}]); };
