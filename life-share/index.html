@@ -185,6 +185,7 @@ footer{text-align:center;color:var(--ink2);margin-top:28px;font-size:14px}
 .sc .n em{font-style:normal;color:var(--bad);font-size:.85em;margin-left:3px}
 .sc .m{font-size:calc(var(--c)*.1);font-variant-numeric:tabular-nums;white-space:nowrap}
 .sc .m.neg{color:var(--bad)}
+.shead{font-size:calc(var(--c)*.075);color:var(--ink2);text-align:right;padding:0 4px 2px}
 .crown{width:1.2em;height:.9em;vertical-align:-.08em;margin:0 .15em;flex:none}
 .flash{animation:fl 1s}
 @keyframes fl{0%{background:#ffd66b99}}
@@ -576,8 +577,10 @@ function renderScores(flash){
   $('scores').innerHTML = S.teams.map((t,i)=>{
     const props = S.owner.map((o,k)=>o===i?SQ[k].n:null).filter(Boolean);
     const st = [t.sleep?'賴床':'', t.skip?'暫停':''].filter(Boolean).join('・');
-    return `<div class="sc${i===S.cur&&!S.over?' cur':''}${flash&&flash.includes(i)?' flash':''}" title="${esc(props.join('、'))}">${avatar(t.ani)}<span class="n">${esc(t.name)}${anyDiff&&sc[i]===top?CROWN:''}${st?`<em>${st}</em>`:''}</span><span class="m${t.money<0?' neg':''}">${t.money}</span></div>`;
+    const tip = `金幣 ${t.money}` + (props.length ? `｜據點：${props.join('、')}` : '');
+    return `<div class="sc${i===S.cur&&!S.over?' cur':''}${flash&&flash.includes(i)?' flash':''}" title="${esc(tip)}">${avatar(t.ani)}<span class="n">${esc(t.name)}${anyDiff&&sc[i]===top?CROWN:''}${st?`<em>${st}</em>`:''}</span><span class="m${sc[i]<0?' neg':''}">${sc[i]}</span></div>`;
   }).join('');
+  $('scores').insertAdjacentHTML('afterbegin', `<div class="shead">${(S.endMode||'total')==='total' ? '總資產（金幣＋據點）' : '手上的金幣'}</div>`);
 }
 function renderCenter(){
   const t = team(); $('turnChip').innerHTML = avatar(t.ani,'')+'輪到 '+esc(t.name); $('turnChip').style.background = ANI[t.ani].d;
