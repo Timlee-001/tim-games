@@ -379,6 +379,18 @@ function ctx(){
   return actx;
 }
 function ac(){ return muted ? null : ctx(); }
+/* 平板（iPad／iPhone）解鎖：第一次觸碰時啟動聲音，並讓靜音模式下也能出聲 */
+let unlocked = false, silentEl = null;
+function unlockAudio(){
+  try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}
+  const a = ctx(); if(!a) return;
+  try{ if(a.state !== 'running') a.resume(); const b = a.createBuffer(1,1,22050), src = a.createBufferSource(); src.buffer = b; src.connect(a.destination); src.start(0); }catch(e){}
+  if(!silentEl){ try{ silentEl = new Audio('data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA=='); silentEl.loop = true; silentEl.setAttribute('playsinline',''); silentEl.volume = 0.01; }catch(e){} }
+  try{ const pr = silentEl && silentEl.play(); if(pr && pr.catch) pr.catch(()=>{}); }catch(e){}
+  if(a.state === 'running') unlocked = true;
+}
+['touchend','pointerdown','click','keydown'].forEach(ev => document.addEventListener(ev, () => { if(!unlocked || (actx && actx.state !== 'running')) unlockAudio(); }, {capture:true, passive:true}));
+document.addEventListener('visibilitychange', () => { if(!document.hidden && actx && actx.state !== 'running'){ try{ actx.resume(); }catch(e){} } });
 function tone(f, dur, o={}){
   const a = ac(); if(!a) return;
   const t = a.currentTime + (o.at||0), osc = a.createOscillator(), g = a.createGain();
