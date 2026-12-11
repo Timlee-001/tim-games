@@ -127,7 +127,7 @@ footer{text-align:center;color:var(--ink2);margin-top:28px;font-size:14px}
     <li><b>賴床</b>：下一回合要先分享一題才能起床，接著照常擲骰子。</li>
     <li><b>忘記帶傘</b>：淋成落湯雞，付 100 買傘。</li>
     <li>金幣可以變成負數，但不會出局。時間到時完成當下這一回合，可以選擇<b>延長賽</b>（10、20、30 分鐘或自訂），或直接結算。結算方式在設定頁二選一：<b>金幣＋據點價值</b>，或<b>只看手上的金幣</b>；計分板上的小皇冠代表目前第一名。</li>
-    <li>操作：點<b>骰子</b>、按「擲骰子」或<b>空白鍵</b>都可以擲骰子，<b>Enter</b> 按下視窗中的主要按鈕；計時卡上的「音效」「音樂」可以分別開關音效和背景音樂。</li>
+    <li>操作：點<b>骰子</b>或按<b>空白鍵</b>擲骰子，<b>Enter</b> 按下視窗中的主要按鈕；計時卡上的「音效」「音樂」可以分別開關音效和背景音樂。</li>
   </ul>
 </template>
 
@@ -160,10 +160,12 @@ footer{text-align:center;color:var(--ink2);margin-top:28px;font-size:14px}
 .mid h2{margin:0;font-size:calc(var(--c)*.3);line-height:1.1;font-weight:400;letter-spacing:.08em;color:var(--pinkd);text-shadow:2px 2px 0 #fff,calc(var(--c)*.03) calc(var(--c)*.03) 0 var(--honey);white-space:nowrap}
 #turnChip{display:inline-flex;align-items:center;gap:6px;font-size:calc(var(--c)*.15);padding:2px 20px 2px 6px;border-radius:999px;color:#fff;white-space:nowrap}
 #turnChip svg{width:calc(var(--c)*.3);height:calc(var(--c)*.3)}
-#dice{width:calc(var(--c)*.66);height:calc(var(--c)*.66);background:#fff;border-radius:24%;position:relative}
+#dice{width:calc(var(--c)*.78);height:calc(var(--c)*.78);background:#fff;border-radius:24%;position:relative}
 #dice span{position:absolute;width:calc(var(--c)*.12);height:calc(var(--c)*.12);transform:translate(-50%,-50%);border-radius:50%;background:var(--pinkd);visibility:hidden}
 #dice span.v{visibility:visible}
-#dice{cursor:pointer;transition:transform .15s}
+#dice{cursor:pointer;transition:transform .15s,opacity .2s}
+#dice.off{cursor:default;opacity:.55}#dice.off:hover{transform:none}
+#diceHint{background:#e9e1ff;color:#5b46a8;border-radius:999px;padding:1px 14px;font-size:calc(var(--c)*.1)}
 #dice:hover{transform:scale(1.08) rotate(-4deg)}
 #dice.roll{animation:shake .12s linear infinite}
 @keyframes shake{50%{transform:rotate(10deg) scale(1.06)}}
@@ -224,7 +226,8 @@ footer{text-align:center;color:var(--ink2);margin-top:28px;font-size:14px}
         <h2>生活分享大富翁</h2>
         <div id="turnChip" class="sk"></div>
         <div id="dice" class="sk" role="button" tabindex="0" aria-label="點骰子擲骰" title="點骰子擲骰"></div>
-        <button id="rollBtn" class="sk">擲骰子</button>
+        <button id="rollBtn" class="sk" hidden>擲骰子</button>
+        <div id="diceHint" hidden></div>
         <div id="timeUp" class="sk" hidden>時間到！完成這一回合後結算</div>
         <div id="msg"></div>
       </div>
@@ -549,7 +552,7 @@ const chipT = t => `<span class="chipT" style="background:${ANI[t.ani].d}">${ava
 function newGame(){
   const pool = ALLQ.map((q,i)=>i).filter(i=>(cfg.diff==='mix'||ALLQ[i].lv===cfg.diff) && cfg.cats.includes(ALLQ[i].cat));
   S = { diff:cfg.diff, cats:[...cfg.cats], minutes:cfg.minutes, remaining:cfg.minutes*60000, timeUp:false, over:false, cur:0, phase:'roll',
-    owner:Array(N).fill(-1), qDeck:shuffle(pool), evDeck:shuffle(EV.map((e,i)=>i)), msg:'點骰子、按「擲骰子」或空白鍵開始',
+    owner:Array(N).fill(-1), qDeck:shuffle(pool), evDeck:shuffle(EV.map((e,i)=>i)), msg:'點骰子或按空白鍵開始',
     qsec:cfg.qsec, endMode:cfg.endMode,
     teams:Array.from({length:cfg.teams},(_,i)=>({name:(cfg.names[i]||'').trim()||defName(i),ani:i,money:START_MONEY,pos:0,skip:false,sleep:false})) };
   sfx('start'); enterGame(false);
@@ -615,6 +618,9 @@ function renderCenter(){
   if(t.skip) label = '暫停一回合 → 換下一位';
   else if(t.sleep) label = '賴床中：分享一題才起床';
   $('rollBtn').textContent = label; $('rollBtn').disabled = S.phase!=='roll' || busy;
+  $('dice').classList.toggle('off', S.phase!=='roll' || busy);
+  const hint = t.skip ? '暫停一回合：點骰子換下一位' : t.sleep ? '賴床中：點骰子分享一題才起床' : '';
+  $('diceHint').textContent = hint; $('diceHint').hidden = !hint || S.phase!=='roll' || busy;
   $('msg').textContent = S.msg || ''; $('timeUp').hidden = !S.timeUp;
 }
 function renderAll(flash){ renderBoard(); renderScores(flash); renderCenter(); renderTimer(); }
